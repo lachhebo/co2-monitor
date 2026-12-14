@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="stylesheet" href="stylesheet.css" type="text/css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="node_modules/chart.js/dist/chart.umd.min.js"></script>
+    <style>
+      body {
+        width: 600px;
+        padding: 15px;
+        font-family: Arial, sans-serif;
+      }
+      
+      .dashboard-header {
+        text-align: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 10px;
+      }
+      
+      .section {
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+      }
+      
+      .section-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      
+      .top-websites-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      
+      .website-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+      }
+      
+      .website-item:last-child {
+        border-bottom: none;
+      }
+      
+      .website-name {
+        font-weight: 500;
+        flex: 1;
+      }
+      
+      .website-stats {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+      
+      .co2-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      
+      .co2-high {
+        background-color: #ffebee;
+        color: #c62828;
+      }
+      
+      .co2-medium {
+        background-color: #fff3e0;
+        color: #e65100;
+      }
+      
+      .co2-low {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+      }
+      
+      .advice-section {
+        background-color: #e3f2fd;
+        border-left: 4px solid #2196f3;
+      }
+      
+      .advice-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      
+      .advice-icon {
+        color: #2196f3;
+        margin-top: 2px;
+      }
+      
+      .advice-text {
+        flex: 1;
+      }
+      
+      .chart-container {
+        height: 250px;
+        margin-top: 10px;
+      }
+      
+      .total-stats {
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+        padding: 10px;
+        background-color: #fff;
+        border-radius: 8px;
+        margin-bottom: 15px;
+      }
+      
+      .stat-box {
+        padding: 10px;
+      }
+      
+      .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #2196f3;
+      }
+      
+      .stat-label {
+        font-size: 12px;
+        color: #666;
+      }
+      
+      .back-button {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #666;
+        font-size: 24px;
+      }
+      
+      .back-button:hover {
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="back-button" onclick="window.close()">
+      <span class="material-icons">arrow_back</span>
+    </button>
+    
+    <div class="dashboard-header">
+      <h1>CO2 Impact Dashboard</h1>
+      <p style="margin: 5px 0 0 0; color: #666; font-size: 14px;">Your website carbon footprint</p>
+    </div>
+
+    <div class="total-stats">
+      <div class="stat-box">
+        <div class="stat-value" id="total-co2">0g</div>
+        <div class="stat-label">Total CO2 Today</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="total-websites">0</div>
+        <div class="stat-label">Websites Tracked</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="total-visits">0</div>
+        <div class="stat-label">Total Visits</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="material-icons">trending_up</span>
+        <span>Top CO2 Impact Websites</span>
+      </div>
+      <ul class="top-websites-list" id="top-websites-list">
+        <li style="text-align: center; color: #999; padding: 20px;">Loading...</li>
+      </ul>
+    </div>
+
+    <div class="section chart-container">
+      <div class="section-title">
+        <span class="material-icons">bar_chart</span>
+        <span>Top 10 Websites by CO2</span>
+      </div>
+      <canvas id="website-chart"></canvas>
+    </div>
+
+    <div class="section advice-section">
+      <div class="section-title">
+        <span class="material-icons">lightbulb</span>
+        <span>Tips to Reduce Your Digital Carbon Footprint</span>
+      </div>
+      <div id="advice-list">
+        <!-- Advice will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>

@@ -311,6 +311,30 @@ function save_co2_score(co2_score) {
 	chrome.storage.sync.set({ 'last_date': today });
 }
 
+// Save website-specific CO2 data
+function save_website_co2(website, co2_amount) {
+	chrome.storage.sync.get(['website_data'], function(data) {
+		const websiteData = data.website_data || {};
+		
+		// Initialize website entry if it doesn't exist
+		if (!websiteData[website]) {
+			websiteData[website] = {
+				co2: 0,
+				visits: 0,
+				last_visit: getTodayDateString()
+			};
+		}
+		
+		// Update website data
+		websiteData[website].co2 += co2_amount;
+		websiteData[website].visits += 1;
+		websiteData[website].last_visit = getTodayDateString();
+		
+		// Save back to storage
+		chrome.storage.sync.set({ 'website_data': websiteData });
+	});
+}
+
 // Get CO2 score from storage
 function get_co2_score() {
 	return CO2_SCORE;
@@ -325,6 +349,7 @@ function get_all_daily_scores(callback) {
 		// Filter out non-date keys and today's score
 		for (const key in data) {
 			if (key !== 'last_date' && key !== 'last_day' && 
+			    key !== 'website_data' &&
 			    key !== 'score0' && key !== 'score1' && key !== 'score2' && 
 			    key !== 'score3' && key !== 'score4' && key !== 'score5' && 
 			    key !== 'score6') {
@@ -345,6 +370,7 @@ var update_co2_score = function (details) {
 
 	if ('initiator' in details) {
 		let website_name = details.initiator;
+		let original_website = website_name;
 
 		for (const key in website_keys) {
 			if (website_name.includes(website_keys[key])) {
@@ -366,7 +392,11 @@ var update_co2_score = function (details) {
 		}
 
 		const current_score = get_co2_score();
-		CO2_SCORE = current_score + (content_length * website_score.co2) / website_score.bytes;
+		const co2_added = (content_length * website_score.co2) / website_score.bytes;
+		CO2_SCORE = current_score + co2_added;
+
+		// Track website-specific CO2
+		save_website_co2(original_website, co2_added);
 
 		compute_icon(CO2_SCORE);
 		compute_badge();

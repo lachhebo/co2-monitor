@@ -27,6 +27,17 @@
         margin: 10px 0;
         font-weight: bold;
       }
+      .dashboard-link {
+        text-align: center;
+        margin: 10px 0;
+        cursor: pointer;
+        color: #2196f3;
+        text-decoration: underline;
+        font-size: 14px;
+      }
+      .dashboard-link:hover {
+        color: #1976d2;
+      }
     </style>
   </head>
   <body>
@@ -44,6 +55,11 @@
     <div class="total-co2" id="total_co2"></div>
     
     <canvas id="evolution_co2_emission_graph" width="400" height="300"></canvas>
+    
+    <div class="dashboard-link" onclick="openDashboard()">
+      <span class="material-icons" style="vertical-align: middle; font-size: 16px;">dashboard</span>
+      <span>View Impact Dashboard</span>
+    </div>
   </body>
   <script src="popup.js"></script>
 </html>

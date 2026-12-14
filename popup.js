@@ -2,6 +2,11 @@
 let myChart = null;
 let currentRange = 7;
 
+// Function to open dashboard
+function openDashboard() {
+	chrome.tabs.create({ url: chrome.runtime.getURL('dashboard.html') });
+}
+
 // Helper function to get today's date as YYYY-MM-DD
 function getTodayDateString() {
 	const today = new Date();
