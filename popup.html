@@ -4,12 +4,46 @@
     <link rel="stylesheet" href="stylesheet.css" type="text/css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <script src="node_modules/chart.js/dist/chart.umd.min.js"></script>
+    <style>
+      .time-range-selector {
+        margin: 10px 0;
+        text-align: center;
+      }
+      .time-range-selector button {
+        margin: 0 5px;
+        padding: 5px 10px;
+        cursor: pointer;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background-color: #f0f0f0;
+      }
+      .time-range-selector button.active {
+        background-color: #666;
+        color: white;
+        border-color: #666;
+      }
+      .total-co2 {
+        text-align: center;
+        margin: 10px 0;
+        font-weight: bold;
+      }
+    </style>
   </head>
   <body>
     <div class="popup_name"> <h1> <b>CO2 Monitor</b></h1> </div>
     <div id="co2_score"> <p><b></b> produced </p></div>
     <div id="equivalent_to"> </div>
-    <canvas id="evolution_co2_emission_graph" width="400" height="400"></canvas>
+    
+    <div class="time-range-selector">
+      <button class="range-btn active" data-days="7">7d</button>
+      <button class="range-btn" data-days="30">30d</button>
+      <button class="range-btn" data-days="90">90d</button>
+      <button class="range-btn" data-days="365">1y</button>
+    </div>
+    
+    <div class="total-co2" id="total_co2"></div>
+    
+    <canvas id="evolution_co2_emission_graph" width="400" height="300"></canvas>
   </body>
   <script src="popup.js"></script>
 </html>

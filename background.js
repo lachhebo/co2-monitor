@@ -248,8 +248,24 @@ const MEAN_WEBSITE_SCORE = {
 // Global variables 
 
 var CO2_SCORE = 0;
-var last_co2_score_saved = 0;
-var current_icon = 'icon1'
+var current_icon = 'icon1';
+
+// Helper function to get today's date as YYYY-MM-DD
+function getTodayDateString() {
+	const today = new Date();
+	const year = today.getFullYear();
+	const month = String(today.getMonth() + 1).padStart(2, '0');
+	const day = String(today.getDate()).padStart(2, '0');
+	return `${year}-${month}-${day}`;
+}
+
+// Helper function to get date string for a specific date
+function getDateString(date) {
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	return `${year}-${month}-${day}`;
+}
 
 // Update badge text
 function compute_badge() {
@@ -288,20 +304,39 @@ function compute_icon(co2_score) {
 	}
 }
 
-// Save CO2 score to storage
+// Save CO2 score to storage with date key
 function save_co2_score(co2_score) {
-	const day = new Date();
-	const date = day.getDay();
-
-	chrome.storage.sync.set({ last_day: date });
-
-	const scoreKey = 'score' + date;
-	chrome.storage.sync.set({ [scoreKey]: co2_score });
+	const today = getTodayDateString();
+	chrome.storage.sync.set({ [today]: co2_score });
+	chrome.storage.sync.set({ 'last_date': today });
 }
 
 // Get CO2 score from storage
 function get_co2_score() {
 	return CO2_SCORE;
+}
+
+// Get all daily scores from storage
+function get_all_daily_scores(callback) {
+	chrome.storage.sync.get(null, function(data) {
+		const scores = {};
+		const today = getTodayDateString();
+		
+		// Filter out non-date keys and today's score
+		for (const key in data) {
+			if (key !== 'last_date' && key !== 'last_day' && 
+			    key !== 'score0' && key !== 'score1' && key !== 'score2' && 
+			    key !== 'score3' && key !== 'score4' && key !== 'score5' && 
+			    key !== 'score6') {
+				// Check if key looks like a date (YYYY-MM-DD)
+				if (/^\d{4}-\d{2}-\d{2}$/.test(key)) {
+					scores[key] = data[key];
+				}
+			}
+		}
+		
+		callback(scores);
+	});
 }
 
 // Update CO2 score based on web request
@@ -355,28 +390,40 @@ chrome.webRequest.onHeadersReceived.addListener(
 
 // Initialize on install
 chrome.runtime.onInstalled.addListener(function () {
-	chrome.storage.sync.set({ last_date: -1 });
-	for (let i = 0; i < 7; i++) {
-		chrome.storage.sync.set({ ['score' + i]: 0 });
-	}
+	chrome.storage.sync.set({ last_date: getTodayDateString() });
 });
 
 // Initialize on startup
 chrome.runtime.onStartup.addListener(function (){
-	const day = new Date().getDay();
+	const today = getTodayDateString();
 	
 	chrome.storage.sync.get(['last_date'], function (data) {
-		if (day !== data.last_date) {
+		if (today !== data.last_date) {
 			CO2_SCORE = 0;
-			chrome.storage.sync.set({ last_date: day });
+			chrome.storage.sync.set({ last_date: today });
 			compute_icon(CO2_SCORE);
 			compute_badge();
 		} else {
-			chrome.storage.sync.get(['score' + day], function (scoreData) {
-				CO2_SCORE = scoreData['score' + day] || 0;
+			chrome.storage.sync.get([today], function (scoreData) {
+				CO2_SCORE = scoreData[today] || 0;
 				compute_icon(CO2_SCORE);
 				compute_badge();
 			});
+		}
+	});
+});
+
+// Clean up old weekly score keys on startup
+chrome.runtime.onStartup.addListener(function () {
+	chrome.storage.sync.get(['score0', 'score1', 'score2', 'score3', 'score4', 'score5', 'score6'], function(data) {
+		const keysToRemove = [];
+		for (let i = 0; i < 7; i++) {
+			if (data[`score${i}`] !== undefined) {
+				keysToRemove.push(`score${i}`);
+			}
+		}
+		if (keysToRemove.length > 0) {
+			chrome.storage.sync.remove(keysToRemove);
 		}
 	});
 });
